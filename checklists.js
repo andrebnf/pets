@@ -68,12 +68,21 @@ window.CHECKLISTS = [
     titulo: "Checklist de saída",
     emoji: "🚪",
     itens: [
-      { id: "saida-janelas", texto: "Fechar as janelas (deixar só a basculante aberta)" },
-      { id: "saida-gatos", texto: "Conferir que os gatos não estão presos em armários/quartos" },
-      { id: "saida-luzes", texto: "Apagar as luzes" },
-      { id: "saida-fogao", texto: "Conferir se o fogão está desligado" },
-      { id: "saida-lixo", texto: "Levar o lixo para fora", cada: 2 },
-      { id: "saida-porta", texto: "Trancar a porta (duas voltas)" },
+      {
+        id: "saida-pacotes",
+        texto: "Não deixar pacotes de ração à mostra",
+        nota: "A Maju adora rasgar esses sacos 🫠, por exemplo: sacos de ração dos gatos ou das jabutis.",
+      },
+      {
+        id: "saida-alimentador",
+        texto: "Verificar se o alimentador automático tem ração",
+        nota: "Vamos deixar cheio, o que deve durar uns 5/6 dias.",
+      },
+      {
+        id: "saida-descongelar",
+        texto: "Descongelar comida para o próximo dia, se necessário",
+        nota: "Se não tiver mais legumes para as jabutis, tire do congelador e deixe na parte de baixo da geladeira.",
+      },
     ],
   },
 ];
