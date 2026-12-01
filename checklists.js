@@ -51,7 +51,7 @@ window.CHECKLISTS = [
             { texto: "Pegue uma porção de legumes da geladeira e coloque no comedouro das jabutis" },
             { texto: "Coloque um pouco de ração por cima" },
             { texto: "Borrife água umas 5 vezes por cima da ração para amolecê-la" },
-            { texto: "É assim que o potinho pode ficar:", imagem: "img/guias/jabutis-legumes-pronto.jpg" },
+            { texto: "É assim que o potinho pode ficar:", imagem: "img/guias/jabutis-legumes-pronto.jpeg" },
           ],
         },
       },
