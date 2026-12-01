@@ -40,8 +40,18 @@ window.CHECKLISTS = [
     titulo: "Jabutis",
     emoji: "🐢",
     itens: [
+      {
+        id: "jabutis-comedouro",
+        texto: "Higienizar o comedouro",
+        nota: "Caso tenha ficado com restos de comida do dia anterior.",
+      },
       // Estes dois se alternam: um dia um, no outro dia o outro.
-      { id: "jabutis-amora", texto: "Dar folhas de amora", alterna: "jabutis-comida" },
+      {
+        id: "jabutis-amora",
+        texto: "Dar folhas de amora",
+        nota: "Não precisa utilizar o comedouro, pode fazer dois ou três montinhos de folhas no terrário.",
+        alterna: "jabutis-comida",
+      },
       {
         id: "jabutis-legumes",
         texto: "Dar legumes com ração",
