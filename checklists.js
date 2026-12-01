@@ -7,6 +7,12 @@
 //   nota:  (opcional) detalhe extra
 //   cada:  (opcional) a cada quantos dias. Padrão = 1 (todo dia).
 //          Ex.: cada: 2 => dia sim, dia não. cada: 7 => uma vez por semana.
+//   alterna: (opcional) nome de um grupo. Itens com o mesmo "alterna" se
+//          revezam: só um deles aparece por dia, na ordem da lista.
+//   guia:  (opcional) mostra o botão "Guia" com o passo a passo:
+//          { intro: "texto opcional", passos: [{ texto, imagem }] }
+//          As imagens ficam em img/guias/. Se a imagem ainda não existir,
+//          aparece "Foto em breve".
 // ============================================================
 
 window.CHECKLISTS = [
@@ -30,7 +36,23 @@ window.CHECKLISTS = [
     titulo: "Jabutis",
     emoji: "🐢",
     itens: [
-      { id: "jabutis-comida", texto: "Dar folhas e legumes", nota: "Couve, abóbora, cenoura ralada" },
+      // Estes dois se alternam: um dia um, no outro dia o outro.
+      { id: "jabutis-amora", texto: "Dar folhas de amora", alterna: "jabutis-comida" },
+      {
+        id: "jabutis-legumes",
+        texto: "Dar legumes com ração",
+        alterna: "jabutis-comida",
+        guia: {
+          intro: "A porção de legumes já fica pronta na geladeira.",
+          passos: [
+            { texto: "Pegar a porção de legumes na geladeira", imagem: "img/guias/jabutis-legumes-1.jpg" },
+            { texto: "Colocar no pratinho das jabutis", imagem: "img/guias/jabutis-legumes-2.jpg" },
+            { texto: "Colocar a ração por cima", imagem: "img/guias/jabutis-legumes-3.jpg" },
+            { texto: "Pulverizar água por cima da ração", imagem: "img/guias/jabutis-legumes-4.jpg" },
+            { texto: "Oferecer", imagem: "img/guias/jabutis-legumes-5.jpg" },
+          ],
+        },
+      },
       { id: "jabutis-agua", texto: "Trocar a água do potinho" },
       { id: "jabutis-fruta", texto: "Dar um pedaço de fruta", cada: 2 },
       { id: "jabutis-banho", texto: "Banho morno (10 min)", cada: 3 },

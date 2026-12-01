@@ -70,6 +70,42 @@
   .problema { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
   .problema h3 { margin: 0 0 4px; font-size: 1rem; }
   .problema p { margin: 0; color: var(--muted); white-space: pre-line; }
+  .item-body { flex: 1; min-width: 0; }
+  .guia-btn {
+    flex: 0 0 auto; align-self: center; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  }
+  li.item.done .guia-btn { background: transparent; }
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .drawer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; margin: 0 auto; max-width: 640px;
+    max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .25s ease; visibility: hidden;
+  }
+  body.drawer-open { overflow: hidden; }
+  body.drawer-open .backdrop { opacity: 1; pointer-events: auto; }
+  body.drawer-open .drawer { transform: none; visibility: visible; }
+  .drawer-head { position: sticky; top: -8px; background: var(--card); display: flex; align-items: center; gap: 8px; padding: 12px 0 8px; }
+  .drawer-head h2 { flex: 1; margin: 0; font-size: 1.15rem; }
+  .drawer-close { border: 0; background: var(--bg); color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+  .grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto; }
+  .guia-intro { color: var(--muted); margin: 0 0 12px; }
+  ol.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: passo; }
+  ol.passos li { counter-increment: passo; }
+  .passo-texto { display: flex; gap: 10px; align-items: baseline; font-weight: 500; margin-bottom: 8px; }
+  .passo-texto::before {
+    content: counter(passo); flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-size: .85rem; font-weight: 700;
+  }
+  .passo-img { width: 100%; border-radius: 12px; display: block; background: var(--bg); }
+  .passo-img.vazia {
+    aspect-ratio: 4 / 3; display: grid; place-items: center; color: var(--muted); font-size: .9rem;
+    border: 2px dashed var(--line);
+  }
   footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 0 16px 32px; }
   .empty { color: var(--muted); padding: 16px 0; }
 </style>
@@ -81,6 +117,8 @@
 </header>
 <nav id="tabs" role="tablist"></nav>
 <main id="main"></main>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"></aside>
 <footer>Os itens marcados ficam salvos só neste aparelho e são desmarcados automaticamente todo dia.</footer>
 
 <script src="checklists.js"></script>
@@ -120,7 +158,39 @@
     if (changed) save(state);
   }
 
+  // Grupos de alternância: itens com o mesmo "alterna" se revezam, um por dia.
+  const allItems = window.CHECKLISTS.flatMap(c => c.itens);
+  const groups = {};
+  for (const i of allItems) if (i.alterna) (groups[i.alterna] ||= []).push(i);
+
+  function altStatus(item) {
+    const g = groups[item.alterna];
+    const n = g.length;
+    const t = todayISO();
+    const idx = g.indexOf(item);
+    // o mais recente feito do grupo
+    let lastIdx = -1;
+    g.forEach((i, k) => {
+      const l = state[i.id] && state[i.id].last;
+      if (l && (lastIdx < 0 || l >= state[g[lastIdx].id].last)) lastIdx = k;
+    });
+    const last = state[item.id] ? state[item.id].last || null : null;
+    const base = { every: n, last, alt: true };
+    if (lastIdx < 0) {
+      return idx === 0 ? { ...base, done: false, due: true } : { ...base, done: false, due: false, daysLeft: idx };
+    }
+    const lastDay = state[g[lastIdx].id].last;
+    if (lastDay === t) {
+      if (idx === lastIdx) return { ...base, done: true, due: true };
+      return { ...base, done: false, due: false, daysLeft: (idx - lastIdx + n) % n };
+    }
+    const dueIdx = (lastIdx + 1) % n;
+    if (idx === dueIdx) return { ...base, done: false, due: true };
+    return { ...base, done: false, due: false, daysLeft: (idx - dueIdx + n) % n };
+  }
+
   function status(item) {
+    if (item.alterna) return altStatus(item);
     const every = item.cada || 1;
     const rec = state[item.id];
     const t = todayISO();
@@ -170,12 +240,21 @@
     return `A cada ${every} dias`;
   }
 
+  function freqTag(item, s) {
+    if (!s.alt) return freqLabel(s.every);
+    const outros = groups[item.alterna].filter(i => i !== item).map(i => `“${i.texto}”`);
+    return `Alterna com ${outros.join(", ")}`;
+  }
+
   function itemNode(item) {
     const s = status(item);
-    const tags = [el("span", { class: "tag" }, freqLabel(s.every))];
+    const tags = [el("span", { class: "tag" }, freqTag(item, s))];
     if (s.last && !s.done) tags.push(el("span", { class: "tag" }, `Último: ${fmtShort(s.last)}`));
     if (s.done && state[item.id].prev) tags.push(el("span", { class: "tag" }, `Antes: ${fmtShort(state[item.id].prev)}`));
-    if (!s.done && s.every > 1) {
+    if (s.alt) {
+      if (!s.done && s.due) tags.push(el("span", { class: "tag warn" }, "Fazer hoje"));
+      else if (!s.done) tags.push(el("span", { class: "tag" }, s.daysLeft === 1 ? "Próximo: amanhã" : `Próximo: em ${s.daysLeft} dias`));
+    } else if (!s.done && s.every > 1) {
       if (!s.last) tags.push(el("span", { class: "tag warn" }, "Fazer hoje"));
       else if (s.overdue) tags.push(el("span", { class: "tag warn" }, `Atrasado ${s.overdue} dia${s.overdue > 1 ? "s" : ""}`));
       else if (s.due) tags.push(el("span", { class: "tag warn" }, "Fazer hoje"));
@@ -188,13 +267,62 @@
         onkeydown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(item); } },
       },
       el("div", { class: "box" }),
-      el("div", {},
+      el("div", { class: "item-body" },
         el("div", { class: "texto" }, item.texto),
         item.nota ? el("div", { class: "nota" }, item.nota) : null,
         el("div", { class: "meta" }, tags)
-      )
+      ),
+      item.guia ? el("button", {
+        class: "guia-btn", type: "button", "aria-label": `Guia: ${item.texto}`,
+        onclick: e => { e.stopPropagation(); openGuia(item.id); },
+        onkeydown: e => e.stopPropagation(),
+      }, "📖 Guia") : null
     );
   }
+
+  // ---------- Guia (drawer) ----------
+  // Abre via #guia=<id>, assim o botão "voltar" do celular fecha o guia.
+  const drawer = document.getElementById("drawer");
+  let openedByUs = false;
+  function openGuia(id) { openedByUs = true; location.hash = "guia=" + encodeURIComponent(id); }
+  function closeGuia() {
+    if (openedByUs) { openedByUs = false; history.back(); return; }
+    history.replaceState(null, "", location.pathname + location.search);
+    renderGuia();
+  }
+  function renderGuia() {
+    const m = location.hash.match(/^#guia=(.+)$/);
+    const item = m && allItems.find(i => i.id === decodeURIComponent(m[1]) && i.guia);
+    if (!item) {
+      if (document.body.classList.contains("drawer-open")) {
+        document.body.classList.remove("drawer-open");
+        openedByUs = false;
+      }
+      return;
+    }
+    const g = item.guia;
+    drawer.replaceChildren(
+      el("div", { class: "grip" }),
+      el("div", { class: "drawer-head" },
+        el("h2", { id: "drawer-title" }, item.texto),
+        el("button", { class: "drawer-close", type: "button", "aria-label": "Fechar", onclick: closeGuia }, "✕")),
+      g.intro ? el("p", { class: "guia-intro" }, g.intro) : null,
+      el("ol", { class: "passos" }, (g.passos || []).map(p => el("li", {},
+        el("div", { class: "passo-texto" }, p.texto),
+        p.imagem ? imgOrPlaceholder(p.imagem, p.texto) : null)))
+    );
+    drawer.scrollTop = 0;
+    document.body.classList.add("drawer-open");
+    drawer.querySelector(".drawer-close").focus({ preventScroll: true });
+  }
+  function imgOrPlaceholder(src, alt) {
+    const img = el("img", { class: "passo-img", src, alt, loading: "lazy" });
+    img.addEventListener("error", () => img.replaceWith(el("div", { class: "passo-img vazia" }, "📷 Foto em breve")));
+    return img;
+  }
+  document.getElementById("backdrop").addEventListener("click", closeGuia);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("drawer-open")) closeGuia(); });
+  window.addEventListener("hashchange", renderGuia);
 
   function counts(c) {
     const st = c.itens.map(status);
@@ -252,6 +380,7 @@
 
   dailyCleanup();
   render();
+  renderGuia();
 })();
 </script>
 </body>
