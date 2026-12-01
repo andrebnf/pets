@@ -7,6 +7,7 @@
 //   nota:  (opcional) detalhe extra
 //   cada:  (opcional) a cada quantos dias. Padrão = 1 (todo dia).
 //          Ex.: cada: 2 => dia sim, dia não. cada: 7 => uma vez por semana.
+//   opcional: true => mostra a etiqueta "Opcional" e não conta no progresso do dia.
 //   alterna: (opcional) nome de um grupo. Itens com o mesmo "alterna" se
 //          revezam: só um deles aparece por dia, na ordem da lista.
 //   guia:  (opcional) mostra o botão "Guia" com o passo a passo:
@@ -21,14 +22,16 @@ window.CHECKLISTS = [
     titulo: "Gatos",
     emoji: "🐱",
     itens: [
-      { id: "gatos-racao-manha", texto: "Colocar ração (manhã)", nota: "1 copinho medidor por pote" },
-      { id: "gatos-racao-noite", texto: "Colocar ração (noite)" },
-      { id: "gatos-agua", texto: "Trocar a água da fonte" },
-      { id: "gatos-sache", texto: "Dar sachê", nota: "Meio sachê para cada um" },
+      {
+        id: "gatos-sache",
+        texto: "Oferecer sachê",
+        nota: "Colocar sachê em um pote para cada gato. Geralmente a Maju não come tudo e depois a Io termina de comer, por isso não precisa colocar muito: +/- 2 colheres de sopa para a Io, 1 colher de sopa para a Maju e 1 colher de sopa para o Cirilo. Se houver sobra, deixar em um pote ao lado do alimentador automático.",
+      },
+      { id: "gatos-agua", texto: "Trocar a água dos potes", cada: 2 },
       { id: "gatos-caixa", texto: "Limpar a caixa de areia" },
-      { id: "gatos-areia-troca", texto: "Trocar toda a areia da caixa", cada: 3 },
-      { id: "gatos-escovar", texto: "Escovar o pelo", cada: 2 },
-      { id: "gatos-brincar", texto: "Brincar 10 minutos com a varinha" },
+      { id: "gatos-potes-sache", texto: "Higienizar os potes de sachê vazios" },
+      { id: "gatos-brincar", texto: "Brincar com a varinha" },
+      { id: "gatos-churu", texto: "Oferecer Churu", nota: "Recomendamos 1 por dia nos primeiros dias.", opcional: true },
     ],
   },
   {

@@ -67,6 +67,7 @@
   .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .tag { font-size: .78rem; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
   .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 600; }
+  .tag.opt { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
   .problema { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
   .problema h3 { margin: 0 0 4px; font-size: 1rem; }
   .problema p { margin: 0; color: var(--muted); white-space: pre-line; }
@@ -249,6 +250,7 @@
   function itemNode(item) {
     const s = status(item);
     const tags = [el("span", { class: "tag" }, freqTag(item, s))];
+    if (item.opcional) tags.unshift(el("span", { class: "tag opt" }, "Opcional"));
     if (s.last && !s.done) tags.push(el("span", { class: "tag" }, `Último: ${fmtShort(s.last)}`));
     if (s.done && state[item.id].prev) tags.push(el("span", { class: "tag" }, `Antes: ${fmtShort(state[item.id].prev)}`));
     if (s.alt) {
@@ -325,7 +327,7 @@
   window.addEventListener("hashchange", renderGuia);
 
   function counts(c) {
-    const st = c.itens.map(status);
+    const st = c.itens.filter(i => !i.opcional).map(status);
     const todo = st.filter(s => s.done || s.due);
     return { done: todo.filter(s => s.done).length, total: todo.length };
   }
