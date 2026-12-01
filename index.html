@@ -97,6 +97,15 @@
   .guia-intro { color: var(--muted); margin: 0 0 12px; }
   ol.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: passo; }
   ol.passos li { counter-increment: passo; }
+  ol.passos li.aviso {
+    counter-increment: none; background: var(--warn-soft); color: var(--warn); font-weight: 700;
+    border: 2px solid var(--warn); border-radius: 12px; padding: 10px 12px;
+  }
+  .guia-img { display: block; position: relative; margin-bottom: 18px; text-decoration: none; }
+  .guia-img .zoom {
+    position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.65); color: #fff;
+    font-size: .78rem; padding: 3px 8px; border-radius: 99px;
+  }
   .passo-texto { display: flex; gap: 10px; align-items: baseline; font-weight: 500; margin-bottom: 8px; }
   .passo-texto::before {
     content: counter(passo); flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
@@ -303,16 +312,21 @@
       return;
     }
     const g = item.guia;
-    drawer.replaceChildren(
+    drawer.replaceChildren(...[
       el("div", { class: "grip" }),
       el("div", { class: "drawer-head" },
         el("h2", { id: "drawer-title" }, item.texto),
         el("button", { class: "drawer-close", type: "button", "aria-label": "Fechar", onclick: closeGuia }, "✕")),
       g.intro ? el("p", { class: "guia-intro" }, g.intro) : null,
-      el("ol", { class: "passos" }, (g.passos || []).map(p => el("li", {},
-        el("div", { class: "passo-texto" }, p.texto),
-        p.imagem ? imgOrPlaceholder(p.imagem, p.texto) : null)))
-    );
+      g.imagem ? el("a", { class: "guia-img", href: g.imagem, target: "_blank", rel: "noopener" },
+        imgOrPlaceholder(g.imagem, `Guia: ${item.texto}`),
+        el("span", { class: "zoom" }, "🔍 Toque para ampliar")) : null,
+      el("ol", { class: "passos" }, (g.passos || []).map(p => p.aviso
+        ? el("li", { class: "aviso" }, "⚠️ ", p.aviso)
+        : el("li", {},
+          el("div", { class: "passo-texto" }, p.texto),
+          p.imagem ? imgOrPlaceholder(p.imagem, p.texto) : null)))
+    ].filter(Boolean));
     drawer.scrollTop = 0;
     document.body.classList.add("drawer-open");
     drawer.querySelector(".drawer-close").focus({ preventScroll: true });

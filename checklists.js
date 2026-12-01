@@ -11,7 +11,8 @@
 //   alterna: (opcional) nome de um grupo. Itens com o mesmo "alterna" se
 //          revezam: só um deles aparece por dia, na ordem da lista.
 //   guia:  (opcional) mostra o botão "Guia" com o passo a passo:
-//          { intro: "texto opcional", passos: [{ texto, imagem }] }
+//          { intro: "texto opcional", imagem: "imagem geral opcional",
+//            passos: [{ texto, imagem }, { aviso: "alerta em vermelho" }] }
 //          As imagens ficam em img/guias/. Se a imagem ainda não existir,
 //          aparece "Foto em breve".
 // ============================================================
@@ -56,11 +57,42 @@ window.CHECKLISTS = [
           ],
         },
       },
-      { id: "jabutis-agua", texto: "Trocar a água do potinho" },
-      { id: "jabutis-fruta", texto: "Dar um pedaço de fruta", cada: 2 },
-      { id: "jabutis-banho", texto: "Banho morno (10 min)", cada: 3 },
-      { id: "jabutis-sol", texto: "Conferir se a lâmpada de aquecimento está ligada" },
-      { id: "jabutis-limpar", texto: "Limpar o terrário", cada: 2 },
+      {
+        id: "jabutis-agua",
+        texto: "Trocar a água do potinho",
+        guia: {
+          imagem: "img/guias/jabutis-piscina.webp",
+          passos: [
+            { texto: "Usar o pote branco que fica na pia externa" },
+            { texto: "Apoiar o pote dentro do terrário" },
+            { texto: "Despejar o conteúdo da piscina no pote" },
+            { texto: "Descartar na privada (muitas vezes tem cocô)" },
+            { texto: "Higienizar a piscina e colocar novamente no terrário" },
+            { texto: "Encher com água" },
+          ],
+        },
+      },
+      { id: "jabutis-banana", texto: "Dar um pedacinho de banana", cada: 2 },
+      { id: "jabutis-banho", texto: "Banho morno", cada: 3 },
+      {
+        id: "jabutis-sol",
+        texto: "Conferir se a lâmpada de aquecimento está ligada",
+        nota: "Não encoste a mão na lâmpada!",
+        guia: {
+          imagem: "img/guias/jabutis-lampada.webp",
+          passos: [
+            { texto: "Abra a tampa do terrário" },
+            { texto: "Aproxime a mão da lâmpada de cerâmica" },
+            { aviso: "Não encoste na lâmpada! Risco de queimadura." },
+            { texto: "Se não estiver nem um pouco quente, por favor nos avise" },
+          ],
+        },
+      },
+      {
+        id: "jabutis-limpar",
+        texto: "Limpar o terrário",
+        nota: "As jabutis fazem cocô por todo o lado. Com um papel higiênico, colete os dejetos e descarte na privada ou no lixo da caixa de areia dos gatos.",
+      },
     ],
   },
   {
