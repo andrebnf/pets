@@ -47,13 +47,11 @@ window.CHECKLISTS = [
         texto: "Dar legumes com ração",
         alterna: "jabutis-comida",
         guia: {
-          intro: "A porção de legumes já fica pronta na geladeira.",
           passos: [
-            { texto: "Pegar a porção de legumes na geladeira", imagem: "img/guias/jabutis-legumes-1.jpg" },
-            { texto: "Colocar no pratinho das jabutis", imagem: "img/guias/jabutis-legumes-2.jpg" },
-            { texto: "Colocar a ração por cima", imagem: "img/guias/jabutis-legumes-3.jpg" },
-            { texto: "Pulverizar água por cima da ração", imagem: "img/guias/jabutis-legumes-4.jpg" },
-            { texto: "Oferecer", imagem: "img/guias/jabutis-legumes-5.jpg" },
+            { texto: "Pegue uma porção de legumes da geladeira e coloque no comedouro das jabutis" },
+            { texto: "Coloque um pouco de ração por cima" },
+            { texto: "Borrife água umas 5 vezes por cima da ração para amolecê-la" },
+            { texto: "É assim que o potinho pode ficar:", imagem: "img/guias/jabutis-legumes-pronto.jpg" },
           ],
         },
       },
