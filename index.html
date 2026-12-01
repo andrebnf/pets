@@ -68,9 +68,10 @@
   .tag { font-size: .78rem; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
   .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 600; }
   .tag.opt { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
-  .problema { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-  .problema h3 { margin: 0 0 4px; font-size: 1rem; }
-  .problema p { margin: 0; color: var(--muted); white-space: pre-line; }
+  .info { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .info h3 { margin: 0 0 10px; font-size: 1.05rem; }
+  .info p { margin: 10px 0 0; color: var(--muted); white-space: pre-line; }
+  ul.infos { gap: 14px; }
   .item-body { flex: 1; min-width: 0; }
   .guia-btn {
     flex: 0 0 auto; align-self: center; border: 1px solid var(--line); background: var(--bg); color: var(--text);
@@ -227,7 +228,7 @@
   // ---------- UI ----------
   const sections = [
     ...window.CHECKLISTS.map(c => ({ ...c, tipo: "checklist" })),
-    { id: "problemas", titulo: "Possíveis problemas", emoji: "⚠️", tipo: "problemas" },
+    { id: "info", titulo: "Informações gerais", emoji: "ℹ️", tipo: "info" },
   ];
   let current = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
   if (!sections.some(s => s.id === current)) current = sections[0].id;
@@ -366,9 +367,14 @@
     main.replaceChildren(...sections.map(s => {
       const sec = el("section", { class: s.id === current ? "active" : "", role: "tabpanel" },
         el("h2", {}, `${s.emoji} ${s.titulo}`));
-      if (s.tipo === "problemas") {
-        sec.append(el("ul", {}, window.PROBLEMAS.map(p =>
-          el("li", { class: "problema" }, el("h3", {}, p.titulo), el("p", {}, p.oQueFazer)))));
+      if (s.tipo === "info") {
+        sec.append(el("ul", { class: "infos" }, (window.INFORMACOES || []).map(p =>
+          el("li", { class: "info" },
+            el("h3", {}, p.titulo),
+            p.imagem ? el("a", { class: "guia-img", href: p.imagem, target: "_blank", rel: "noopener" },
+              imgOrPlaceholder(p.imagem, p.titulo),
+              el("span", { class: "zoom" }, "🔍 Toque para ampliar")) : null,
+            p.texto ? el("p", {}, p.texto) : null))));
         return sec;
       }
       const cnt = counts(s);

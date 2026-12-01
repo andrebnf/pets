@@ -119,26 +119,22 @@ window.CHECKLISTS = [
   },
 ];
 
-// Seção "Possíveis problemas": problema + o que fazer.
-window.PROBLEMAS = [
+// Seção "Informações gerais": onde ficam as coisas.
+// Cada card: titulo, imagem (em img/info/) e texto (opcional, aparece abaixo da foto).
+window.INFORMACOES = [
   {
-    titulo: "Gato não comeu nada o dia inteiro",
-    oQueFazer: "Tente oferecer sachê. Se continuar sem comer no dia seguinte, ligue para a veterinária.",
+    titulo: "Sacos e limpeza",
+    imagem: "img/info/sacos-e-limpeza.webp",
+    texto: "Na prateleira: produtos de limpeza (caixa à esquerda), panos (no meio) e sacos de lixo (caixa à direita).",
   },
   {
-    titulo: "Vômito",
-    oQueFazer: "Bola de pelo de vez em quando é normal. Se vomitar mais de 2 vezes no dia, avise a gente.",
+    titulo: "Despensa",
+    imagem: "img/info/despensa.webp",
+    texto: "Prateleira de cima: ração das jabutis, ração principal dos gatos e outras rações dos gatos.\nPrateleira de baixo: sachês dos gatos e Churu.",
   },
   {
-    titulo: "Jabuti parado e sem comer",
-    oQueFazer: "Confira se a lâmpada de aquecimento está funcionando. Lâmpada reserva no armário da área.",
-  },
-  {
-    titulo: "Acabou a ração ou a areia",
-    oQueFazer: "Tem estoque extra no armário da lavanderia.",
-  },
-  {
-    titulo: "Emergência",
-    oQueFazer: "Veterinária: (11) 0000-0000 — Clínica 24h: (11) 0000-0000 — Nós: (11) 90000-0000",
+    titulo: "Areia dos gatos",
+    imagem: "img/info/areia-dos-gatos.webp",
+    texto: "Se precisar encher as caixas de areia dos gatos, usar o saco que fica embaixo da churrasqueira.",
   },
 ];
