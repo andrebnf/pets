@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f3ee">
+<title>Pets – Checklists</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #ffffff; --text: #23201c; --muted: #6f685f;
+    --line: #e6e0d6; --accent: #2f7d5b; --accent-soft: #e3f1ea;
+    --warn: #b5541c; --warn-soft: #fbeadf; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614; --card: #221f1c; --text: #f0ebe4; --muted: #a59d92;
+      --line: #36322d; --accent: #5cc093; --accent-soft: #1f3a2e;
+      --warn: #f0975f; --warn-soft: #3d2618;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header { padding: 20px 16px 8px; max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .today { color: var(--muted); margin-top: 2px; text-transform: capitalize; }
+  nav {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px;
+    max-width: 640px; margin: 0 auto; scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .95rem; cursor: pointer;
+  }
+  nav button[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  nav .count { opacity: .7; font-size: .85em; margin-left: 4px; }
+  main { max-width: 640px; margin: 0 auto; padding: 4px 16px 48px; }
+  section { display: none; }
+  section.active { display: block; }
+  h2 { font-size: 1.2rem; margin: 12px 0 4px; }
+  .progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 16px; }
+  .progress > div { height: 100%; background: var(--accent); transition: width .25s; }
+  .group-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li.item {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px; cursor: pointer; user-select: none;
+  }
+  li.item.done { background: var(--accent-soft); border-color: transparent; }
+  li.item.done .texto { text-decoration: line-through; color: var(--muted); }
+  li.item.later { opacity: .6; }
+  .box {
+    flex: 0 0 26px; height: 26px; border-radius: 8px; border: 2px solid var(--muted);
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  li.item.done .box { background: var(--accent); border-color: var(--accent); }
+  li.item.done .box::after { content: ""; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  .texto { font-weight: 500; }
+  .nota { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag { font-size: .78rem; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 600; }
+  .problema { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .problema h3 { margin: 0 0 4px; font-size: 1rem; }
+  .problema p { margin: 0; color: var(--muted); white-space: pre-line; }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 0 16px 32px; }
+  .empty { color: var(--muted); padding: 16px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 Checklists dos pets</h1>
+  <div class="today" id="today"></div>
+</header>
+<nav id="tabs" role="tablist"></nav>
+<main id="main"></main>
+<footer>Os itens marcados ficam salvos só neste aparelho e são desmarcados automaticamente todo dia.</footer>
+
+<script src="checklists.js"></script>
+<script>
+(function () {
+  const STORAGE_KEY = "pets-checklist-v1";
+  const TAB_KEY = "pets-checklist-tab";
+  const DAY = 86400000;
+
+  // ---------- datas (sempre no fuso local) ----------
+  const pad = n => String(n).padStart(2, "0");
+  const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fromISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const todayISO = () => toISO(new Date());
+  const daysBetween = (a, b) => Math.round((fromISO(b) - fromISO(a)) / DAY);
+  const fmtShort = s => fromISO(s).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
+
+  // ---------- armazenamento ----------
+  // estado = { [itemId]: { last: "AAAA-MM-DD", prev: "AAAA-MM-DD" | null } }
+  // "last" é a última data em que foi feito. Marcado hoje <=> last === hoje.
+  // "prev" guarda a data anterior para poder desmarcar sem perder o histórico.
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+  }
+  function save(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+  }
+  let state = load();
+
+  // Limpeza diária: "prev" só serve para desfazer no mesmo dia.
+  function dailyCleanup() {
+    const t = todayISO();
+    let changed = false;
+    for (const id in state) {
+      if (state[id].last !== t && state[id].prev !== undefined) { delete state[id].prev; changed = true; }
+    }
+    if (changed) save(state);
+  }
+
+  function status(item) {
+    const every = item.cada || 1;
+    const rec = state[item.id];
+    const t = todayISO();
+    if (!rec || !rec.last) return { done: false, due: true, last: null, every };
+    if (rec.last === t) return { done: true, due: true, last: rec.last, every };
+    const since = daysBetween(rec.last, t);
+    const daysLeft = every - since;
+    return { done: false, due: daysLeft <= 0, overdue: daysLeft < 0 ? -daysLeft : 0, daysLeft, last: rec.last, every };
+  }
+
+  function toggle(item) {
+    const t = todayISO();
+    const rec = state[item.id] || {};
+    if (rec.last === t) {
+      state[item.id] = { last: rec.prev || null };
+      if (!state[item.id].last) delete state[item.id];
+    } else {
+      state[item.id] = { last: t, prev: rec.last || null };
+    }
+    save(state);
+    render();
+  }
+
+  // ---------- UI ----------
+  const sections = [
+    ...window.CHECKLISTS.map(c => ({ ...c, tipo: "checklist" })),
+    { id: "problemas", titulo: "Possíveis problemas", emoji: "⚠️", tipo: "problemas" },
+  ];
+  let current = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
+  if (!sections.some(s => s.id === current)) current = sections[0].id;
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
+    return n;
+  };
+
+  function freqLabel(every) {
+    if (every === 1) return "Todo dia";
+    if (every === 2) return "Dia sim, dia não";
+    if (every === 7) return "1x por semana";
+    return `A cada ${every} dias`;
+  }
+
+  function itemNode(item) {
+    const s = status(item);
+    const tags = [el("span", { class: "tag" }, freqLabel(s.every))];
+    if (s.last && !s.done) tags.push(el("span", { class: "tag" }, `Último: ${fmtShort(s.last)}`));
+    if (s.done && state[item.id].prev) tags.push(el("span", { class: "tag" }, `Antes: ${fmtShort(state[item.id].prev)}`));
+    if (!s.done && s.every > 1) {
+      if (!s.last) tags.push(el("span", { class: "tag warn" }, "Fazer hoje"));
+      else if (s.overdue) tags.push(el("span", { class: "tag warn" }, `Atrasado ${s.overdue} dia${s.overdue > 1 ? "s" : ""}`));
+      else if (s.due) tags.push(el("span", { class: "tag warn" }, "Fazer hoje"));
+      else tags.push(el("span", { class: "tag" }, s.daysLeft === 1 ? "Próximo: amanhã" : `Próximo: em ${s.daysLeft} dias`));
+    }
+    return el("li", {
+        class: "item" + (s.done ? " done" : "") + (!s.done && !s.due ? " later" : ""),
+        role: "checkbox", "aria-checked": String(s.done), tabindex: "0",
+        onclick: () => toggle(item),
+        onkeydown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(item); } },
+      },
+      el("div", { class: "box" }),
+      el("div", {},
+        el("div", { class: "texto" }, item.texto),
+        item.nota ? el("div", { class: "nota" }, item.nota) : null,
+        el("div", { class: "meta" }, tags)
+      )
+    );
+  }
+
+  function counts(c) {
+    const st = c.itens.map(status);
+    const todo = st.filter(s => s.done || s.due);
+    return { done: todo.filter(s => s.done).length, total: todo.length };
+  }
+
+  function render() {
+    document.getElementById("today").textContent =
+      new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+
+    const tabs = document.getElementById("tabs");
+    tabs.replaceChildren(...sections.map(s => {
+      const cnt = s.tipo === "checklist" ? counts(s) : null;
+      return el("button", {
+          role: "tab", "aria-selected": String(s.id === current),
+          onclick: () => { current = s.id; try { localStorage.setItem(TAB_KEY, current); } catch {} render(); window.scrollTo(0, 0); },
+        },
+        `${s.emoji} ${s.titulo}`,
+        cnt ? el("span", { class: "count" }, `${cnt.done}/${cnt.total}`) : null
+      );
+    }));
+
+    const main = document.getElementById("main");
+    main.replaceChildren(...sections.map(s => {
+      const sec = el("section", { class: s.id === current ? "active" : "", role: "tabpanel" },
+        el("h2", {}, `${s.emoji} ${s.titulo}`));
+      if (s.tipo === "problemas") {
+        sec.append(el("ul", {}, window.PROBLEMAS.map(p =>
+          el("li", { class: "problema" }, el("h3", {}, p.titulo), el("p", {}, p.oQueFazer)))));
+        return sec;
+      }
+      const cnt = counts(s);
+      const pct = cnt.total ? Math.round((cnt.done / cnt.total) * 100) : 100;
+      sec.append(el("div", { class: "progress" }, el("div", { style: `width:${pct}%` })));
+      const hoje = s.itens.filter(i => { const st = status(i); return st.done || st.due; });
+      const depois = s.itens.filter(i => { const st = status(i); return !st.done && !st.due; });
+      sec.append(el("div", { class: "group-label" }, `Hoje · ${cnt.done} de ${cnt.total}`));
+      sec.append(hoje.length ? el("ul", {}, hoje.map(itemNode)) : el("div", { class: "empty" }, "Nada para hoje 🎉"));
+      if (depois.length) {
+        sec.append(el("div", { class: "group-label" }, "Não precisa hoje"));
+        sec.append(el("ul", {}, depois.map(itemNode)));
+      }
+      return sec;
+    }));
+  }
+
+  // Re-renderiza quando vira o dia (app aberto de madrugada ou voltando de outra aba)
+  let lastDay = todayISO();
+  function checkDay() {
+    if (todayISO() !== lastDay) { lastDay = todayISO(); dailyCleanup(); render(); }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkDay(); });
+  setInterval(checkDay, 60000);
+
+  dailyCleanup();
+  render();
+})();
+</script>
+</body>
+</html>
