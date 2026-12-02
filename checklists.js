@@ -119,6 +119,11 @@ window.CHECKLISTS = [
         nota: "Vamos deixar cheio, o que deve durar uns 5/6 dias.",
       },
       {
+        id: "saida-potes-alimentador",
+        texto: "Deixar os potes de ração do alimentador sempre com um pouquinho de ração",
+        nota: "O alimentador tem 3 botões. Aperte o botão da direita para liberar uma porção. Aperte de novo se for pouco.",
+      },
+      {
         id: "saida-descongelar",
         texto: "Descongelar comida para o próximo dia, se necessário",
         nota: "Se não tiver mais legumes para as jabutis, tire do congelador e deixe na parte de baixo da geladeira.",
